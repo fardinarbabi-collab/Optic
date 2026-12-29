@@ -33,7 +33,7 @@ main>form.card{max-width:440px;margin:auto}main>h2+form.card button{width:100%}m
 @media(max-width:700px){nav{width:auto;top:auto}nav button{flex-direction:column;gap:0;font-size:11px;padding:6px 0;min-width:0}.wrap{margin:0;padding:14px 12px 96px}}
 #inv{display:none}h2,nav h1,.stats b{font-family:Lalezar,Vazirmatn,Tahoma;font-weight:400}.chk{display:flex;gap:8px;align-items:center;color:var(--t)}.chk input{width:auto}[hidden]{display:none!important}.br{display:grid;grid-template-columns:70px 1fr 110px;gap:8px;align-items:center;font-size:13px}.br i{height:14px;background:var(--a);border-radius:6px}.ph{max-width:100%;border-radius:12px;margin-top:8px}@media print{nav,.wrap{display:none}body{background:#fff;color:#000}#inv{display:block;padding:20px}#inv table{width:100%;border-collapse:collapse}#inv td{border:1px solid #888;padding:6px}}
 </style></head><body>
-<nav><h1><svg viewBox="0 0 40 20" aria-hidden="true"><circle cx="10" cy="11" r="7"/><circle cx="30" cy="11" r="7"/><path d="M17 9q3-3 6 0M3 8L1 4M37 8l2-4"/></svg><span id="brand">عینک‌سازی</span></h1></nav>
+<nav><h1><svg viewBox="0 0 40 20" aria-hidden="true"><circle cx="10" cy="11" r="7"/><circle cx="30" cy="11" r="7"/><path d="M17 9q3-3 6 0M3 8L1 4M37 8l2-4"/></svg><span id="brand">عینک‌سازی</span></h1><small>نسخه ۳</small></nav>
 <div class="wrap"><div id="msg" role="status"></div><main id="m"></main><input type="file" id="f" accept=".json" hidden></div>
 <div id="inv"></div>
 <script>
@@ -69,7 +69,7 @@ const stock=x=>num(x.qty)-used(x.id);
 const card=(title,sub,side,i)=>`<div class="card it" tabindex="0" data-i="${i}"><i class="av">${esc(String(title||'؟').trim()[0])}</i><div><b>${esc(title)}</b><br><small>${esc(sub)}</small></div><span class="tag" data-s="${esc(side)}">${esc(side)}</span></div>`;
 function go(t){tab=t;say('');document.querySelectorAll('nav button').forEach(b=>b.className=b.dataset.t===t?'on':'');
  if(t==='home'){const o=live(D.o),stat=(l,v,g)=>`<button data-g="${g}">${l}<b>${v}</b></button>`;
-  $('m').innerHTML=`<h2>داشبورد</h2><div class="stats">${stat('مشتریان',fa(live(D.c).length),'list')+stat('در حال ساخت',fa(o.filter(x=>x.status==='در حال ساخت').length),'orders')+stat('آماده تحویل',fa(o.filter(x=>x.status==='آماده').length),'orders')+stat('مانده حساب‌ها (تومان)',fa(o.reduce((a,x)=>a+rest(x),0)),'orders')+stat('اقلام کم‌موجود',fa(live(D.i).filter(x=>stock(x)<=2).length),'stock')}</div><h3>آخرین سفارش‌ها</h3>${o.slice(-5).reverse().map(x=>card(cust(x.cid).name,'تحویل: '+(x.due||'-'),x.status,x.id)).join('')||'<div class="card">هنوز سفارشی ثبت نشده است.</div>'}<div class="bar"><button class="p" data-g="new">ثبت مشتری جدید</button></div>`;
+  $('m').innerHTML=`<h2>داشبورد</h2><small>نسخه ۳</small><div class="stats">${stat('مشتریان',fa(live(D.c).length),'list')+stat('در حال ساخت',fa(o.filter(x=>x.status==='در حال ساخت').length),'orders')+stat('آماده تحویل',fa(o.filter(x=>x.status==='آماده').length),'orders')+stat('مانده حساب‌ها (تومان)',fa(o.reduce((a,x)=>a+rest(x),0)),'orders')+stat('اقلام کم‌موجود',fa(live(D.i).filter(x=>stock(x)<=2).length),'stock')}</div><h3>آخرین سفارش‌ها</h3>${o.slice(-5).reverse().map(x=>card(cust(x.cid).name,'تحویل: '+(x.due||'-'),x.status,x.id)).join('')||'<div class="card">هنوز سفارشی ثبت نشده است.</div>'}<div class="bar"><button class="p" data-g="new">ثبت مشتری جدید</button></div>`;
   $('m').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>go(b.dataset.g));$('m').querySelectorAll('.it').forEach(e=>e.onclick=e.onkeydown=ev=>{if(!ev.key||ev.key==='Enter')order(e.dataset.i)});return}
  if(t==='new')return customer();
  if(t==='report')return report();
@@ -83,7 +83,8 @@ function go(t){tab=t;say('');document.querySelectorAll('nav button').forEach(b=>
   else h=live(D.i).filter(x=>x.type===kind&&has(x.name)).map(x=>card(x.name,TY[x.type]+(x.price?' | '+fa(num(x.price))+' تومان':''),'موجودی: '+fa(stock(x)),x.id));
   $('ls').innerHTML=h.join('')||'<div class="card">موردی نیست.</div>';
   $('ls').querySelectorAll('.it').forEach(e=>e.onclick=e.onkeydown=ev=>{if(ev.key&&ev.key!=='Enter')return;({list:customer,orders:order,stock:item})[t](e.dataset.i)})};
- $('q').oninput=draw;draw();if($('add'))$('add').onclick=()=>item();
+ $('q').oninput=draw;draw();
+ if(t==='orders'){const d=document.createElement('div');d.className='card';d.innerHTML=`<label>سفارش جدید برای<select id="nc">${opts([['','انتخاب مشتری'],...live(D.c).map(c=>[c.id,c.name+' '+(c.phone||'')])])}</select></label>${live(D.c).length?'':'<small>اول یک مشتری ثبت کنید.</small>'}`;$('ls').before(d);$('nc').onchange=e=>e.target.value&&order(null,e.target.value)}if($('add'))$('add').onclick=()=>item();
 }
 function form(title,html,rec,arr,after){
  $('m').innerHTML=`<h2>${esc(title)}</h2><form>${html}<div class="bar"><button class="p">ذخیره</button><button type="button" id="back">بازگشت</button>${rec.id?'<button type="button" id="del">حذف</button>':''}</div></form>`;
